@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌸 我的减脂日记</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --pink:#F9C6D0; --pink-d:#c9506e; --pink-bg:#fff5f7;
+    --mint:#B8E8D4;  --mint-d:#1a8f68; --mint-bg:#f0faf6;
+    --lav:#D4CCEF;   --lav-d:#6b62c4;  --lav-bg:#f5f3fd;
+    --yellow-bg:#fffbee; --yellow-d:#a06c10; --yellow-bd:#ffe88a;
+    --text:#3d3050; --text-soft:#8a7fa0; --text-light:#bbb0cc;
+    --bg:#fdf8ff; --white:#ffffff;
+    --radius:16px; --radius-sm:10px;
+    --shadow:0 4px 24px rgba(180,140,200,0.10);
+    --shadow-sm:0 2px 10px rgba(180,140,200,0.08);
+  }
+  html,body { background:var(--bg); color:var(--text); font-family:'Nunito','PingFang SC','Microsoft YaHei',sans-serif; min-height:100vh; }
+  body {
+    background-image:
+      radial-gradient(circle at 10% 15%,rgba(249,198,208,0.25) 0%,transparent 45%),
+      radial-gradient(circle at 90% 80%,rgba(184,232,212,0.2) 0%,transparent 45%),
+      radial-gradient(circle at 60% 30%,rgba(212,204,239,0.18) 0%,transparent 40%);
+    padding:24px 16px 48px;
+  }
+  .page { max-width:520px; margin:0 auto; }
+
+  /* ── Setup screen ── */
+  .setup-screen {
+    background:var(--white); border-radius:24px; padding:32px 28px;
+    box-shadow:var(--shadow); text-align:center;
+  }
+  .setup-crown { font-size:40px; margin-bottom:8px; }
+  .setup-title { font-size:22px; font-weight:800;
+    background:linear-gradient(135deg,#d4537e 0%,#7F77DD 60%,#1D9E75 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    margin-bottom:6px;
+  }
+  .setup-sub { font-size:13px; color:var(--text-soft); margin-bottom:28px; line-height:1.6; }
+  .setup-fields { display:flex; flex-direction:column; gap:16px; margin-bottom:24px; text-align:left; }
+  .field-label { font-size:13px; font-weight:700; color:var(--text-soft); margin-bottom:6px; }
+  .field-input-row { display:flex; align-items:center; gap:8px; }
+  .field-input-row input { flex:1; }
+  .field-unit { font-size:13px; color:var(--text-light); }
+  .field-hint { font-size:11px; color:var(--text-light); margin-top:4px; }
+  .setup-btn {
+    width:100%; padding:13px; border-radius:20px; border:none;
+    background:linear-gradient(135deg,#F9C6D0,#D4CCEF,#B8E8D4);
+    color:var(--text); font-family:inherit; font-size:15px; font-weight:800;
+    cursor:pointer; transition:opacity .15s;
+  }
+  .setup-btn:hover { opacity:.88; }
+  .setup-err { font-size:12px; color:var(--pink-d); margin-top:-8px; display:none; }
+
+  /* ── Main app ── */
+  .hero { background:var(--white); border-radius:24px; padding:24px 20px 20px; margin-bottom:16px; box-shadow:var(--shadow); text-align:center; }
+  .hero-crown { font-size:28px; margin-bottom:4px; }
+  .hero-title { font-size:20px; font-weight:800;
+    background:linear-gradient(135deg,#d4537e 0%,#7F77DD 60%,#1D9E75 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    margin-bottom:6px;
+  }
+  .hero-quote { font-size:13px; color:var(--text-soft); background:linear-gradient(90deg,var(--pink-bg),var(--lav-bg)); border-radius:var(--radius-sm); padding:8px 14px; margin-bottom:16px; min-height:36px; display:flex; align-items:center; justify-content:center; line-height:1.5; }
+  .hero-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .hcard { border-radius:var(--radius); padding:12px 8px 10px; text-align:center; }
+  .hcard.pink { background:var(--pink-bg); border:1.5px solid var(--pink); }
+  .hcard.mint { background:var(--mint-bg); border:1.5px solid var(--mint); }
+  .hcard.lav  { background:var(--lav-bg);  border:1.5px solid var(--lav);  }
+  .hcard-ico  { font-size:22px; margin-bottom:4px; }
+  .hcard-val  { font-size:20px; font-weight:800; line-height:1.1; }
+  .hcard.pink .hcard-val { color:var(--pink-d); }
+  .hcard.mint .hcard-val { color:var(--mint-d); }
+  .hcard.lav  .hcard-val { color:var(--lav-d);  }
+  .hcard-lbl  { font-size:11px; color:var(--text-soft); margin-top:3px; }
+
+  .card { background:var(--white); border-radius:var(--radius); padding:18px 18px 16px; margin-bottom:14px; box-shadow:var(--shadow-sm); }
+  .card-title { font-size:13px; font-weight:700; color:var(--text-soft); letter-spacing:.4px; margin-bottom:12px; }
+
+  .progress-track { background:#f0ecf8; border-radius:20px; height:12px; overflow:hidden; margin-bottom:6px; }
+  .progress-fill { height:100%; border-radius:20px; background:linear-gradient(90deg,#F9C6D0 0%,#D4CCEF 50%,#B8E8D4 100%); transition:width .7s cubic-bezier(.4,0,.2,1); }
+  .progress-labels { display:flex; justify-content:space-between; font-size:11px; color:var(--text-light); }
+  .progress-pct { font-weight:700; color:var(--lav-d); }
+
+  .goal-row { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-soft); margin-bottom:12px; flex-wrap:wrap; }
+  .goal-row input { width:70px; }
+
+  input[type=number] { padding:8px 10px; border:1.5px solid var(--lav); border-radius:var(--radius-sm); font-size:14px; font-family:inherit; color:var(--text); background:var(--white); outline:none; transition:border-color .15s; }
+  input[type=number]:focus { border-color:var(--lav-d); }
+
+  .btn { padding:8px 18px; border-radius:20px; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; border:1.5px solid; transition:all .15s; }
+  .btn-pink { background:var(--pink-bg); border-color:var(--pink); color:var(--pink-d); }
+  .btn-pink:hover { background:var(--pink); }
+  .btn-mint { background:var(--mint-bg); border-color:var(--mint); color:var(--mint-d); }
+  .btn-mint:hover { background:var(--mint); }
+  .btn-lav  { background:var(--lav-bg);  border-color:var(--lav);  color:var(--lav-d);  }
+  .btn-lav:hover  { background:var(--lav); }
+  .btn-ghost { background:none; border-color:var(--text-light); color:var(--text-soft); font-size:12px; padding:5px 12px; }
+  .btn-ghost:hover { border-color:var(--text-soft); }
+
+  .input-row { display:flex; align-items:center; gap:8px; }
+  .input-unit { font-size:13px; color:var(--text-light); }
+
+  .chart-wrap { position:relative; width:100%; height:200px; }
+
+  .streak-grid { display:flex; gap:8px; flex-wrap:wrap; }
+  .streak-dot { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:700; }
+  .streak-dot.done  { background:var(--mint-bg); border:2px solid var(--mint); color:var(--mint-d); }
+  .streak-dot.miss  { background:#f5f3f8; border:2px solid #ebe6f3; color:#ccc; }
+  .streak-dot.today { background:var(--pink-bg); border:2px solid var(--pink); color:var(--pink-d); }
+
+  .log-scroll { display:flex; flex-direction:column; gap:6px; max-height:200px; overflow-y:auto; }
+  .log-scroll::-webkit-scrollbar { width:4px; }
+  .log-scroll::-webkit-scrollbar-thumb { background:var(--lav); border-radius:4px; }
+  .log-item { display:flex; align-items:center; gap:8px; background:var(--lav-bg); border:1px solid var(--lav); border-radius:var(--radius-sm); padding:8px 12px; font-size:13px; }
+  .log-date { flex:1; color:var(--lav-d); font-weight:600; }
+  .log-wt   { font-weight:800; color:var(--text); }
+  .log-chg  { font-size:12px; min-width:36px; text-align:right; }
+  .chg-down { color:var(--mint-d); }
+  .chg-up   { color:var(--pink-d); }
+  .chg-flat { color:var(--text-light); }
+  .del-btn  { background:none; border:none; cursor:pointer; font-size:14px; color:#d0c8e0; padding:0 2px; }
+  .del-btn:hover { color:var(--pink-d); }
+
+  .reset-row { text-align:center; margin-top:4px; }
+
+  .toast { position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(10px); background:var(--white); border:1.5px solid var(--yellow-bd); color:var(--yellow-d); border-radius:var(--radius); padding:10px 20px; font-size:14px; font-weight:700; box-shadow:0 8px 32px rgba(180,140,200,0.18); opacity:0; transition:opacity .3s,transform .3s; pointer-events:none; white-space:nowrap; z-index:999; max-width:90vw; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  .empty-hint { font-size:13px; color:var(--text-light); text-align:center; padding:20px 0; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ── Setup Screen ── -->
+  <div id="setup-screen" class="setup-screen hidden">
+    <div class="setup-crown">🌸</div>
+    <div class="setup-title">我的减脂日记</div>
+    <div class="setup-sub">欢迎！先告诉我你的起点和目标，<br>我们一起慢慢变好 💕</div>
+    <div class="setup-fields">
+      <div>
+        <div class="field-label">📍 当前体重（起点）</div>
+        <div class="field-input-row">
+          <input type="number" id="setup-start" placeholder="如 86" min="30" max="300" step="0.1">
+          <span class="field-unit">kg</span>
+        </div>
+        <div class="field-hint">建议早起空腹称量后填写</div>
+      </div>
+      <div>
+        <div class="field-label">🎯 目标体重</div>
+        <div class="field-input-row">
+          <input type="number" id="setup-goal" placeholder="如 65" min="30" max="300" step="0.1">
+          <span class="field-unit">kg</span>
+        </div>
+        <div class="field-hint">健康减重建议每月不超过 2kg</div>
+      </div>
+    </div>
+    <div class="setup-err" id="setup-err">⚠️ 请检查输入，目标体重需小于当前体重哦</div>
+    <button class="setup-btn" onclick="finishSetup()">开始我的旅程 🚀</button>
+  </div>
+
+  <!-- ── Main App ── -->
+  <div id="main-app" class="hidden">
+    <div class="hero">
+      <div class="hero-crown">🌸</div>
+      <div class="hero-title">我的减脂日记</div>
+      <div class="hero-quote" id="daily-quote">加载中...</div>
+      <div class="hero-cards">
+        <div class="hcard pink">
+          <div class="hcard-ico">⚖️</div>
+          <div class="hcard-val" id="cur-val">--</div>
+          <div class="hcard-lbl">当前 kg</div>
+        </div>
+        <div class="hcard mint">
+          <div class="hcard-ico">🎯</div>
+          <div class="hcard-val" id="gap-val">--</div>
+          <div class="hcard-lbl" id="gap-lbl">还差 kg</div>
+        </div>
+        <div class="hcard lav">
+          <div class="hcard-ico">📊</div>
+          <div class="hcard-val" id="avg-val">--</div>
+          <div class="hcard-lbl">周均 kg</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎀 目标设定</div>
+      <div class="goal-row">
+        起点 <input type="number" id="start-inp" min="30" max="300" step="0.1" style="width:75px"> kg
+        &nbsp;目标 <input type="number" id="goal-inp" min="30" max="300" step="0.1" style="width:75px"> kg
+        <button class="btn btn-lav" onclick="updateGoals()">更新 ✨</button>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+      <div class="progress-labels">
+        <span id="prog-start">--</span>
+        <span class="progress-pct" id="prog-pct">0% 完成</span>
+        <span id="prog-goal">--</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📝 记录今日体重</div>
+      <div class="input-row">
+        <input type="number" id="w-inp" placeholder="如 85.5" min="30" max="300" step="0.1">
+        <span class="input-unit">kg</span>
+        <button class="btn btn-pink" onclick="logW()">记录 💕</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📈 体重趋势</div>
+      <div class="chart-wrap"><canvas id="wc"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔥 近7天打卡</div>
+      <div class="streak-grid" id="streak-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🗒️ 历史记录</div>
+      <div class="log-scroll" id="log-list"></div>
+    </div>
+
+    <div class="reset-row">
+      <button class="btn btn-ghost" onclick="resetAll()">🔄 重置所有数据</button>
+    </div>
+  </div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const QUOTES = [
+  "🌟 每一天都是新的开始，你超棒的！",
+  "💪 坚持就是胜利，今天的你比昨天更好！",
+  "🌸 慢慢来，身体在悄悄变化中~",
+  "✨ 你拒绝那包薯片的瞬间就是英雄！",
+  "🎀 健康不是终点，是每天的生活方式~",
+  "🌈 给自己一个拥抱，你已经很努力了！",
+  "🍀 小小的进步也是进步，为自己鼓掌！",
+  "💫 今天喝够水了吗？记得爱自己哦~",
+  "🌺 身体是最好的投资，你在认真对待它！",
+  "🎯 目标清晰，脚步坚定，加油加油！"
+];
+
+let logs = [], startWeight = 0, goal = 0, chart = null, toastTimer = null;
+
+function todayStr() {
+  const n = new Date();
+  return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
+}
+function fmtDate(d) { const p=d.split('-'); return p[1]+'/'+p[2]; }
+function dayOfYear(s) {
+  const d=new Date(s), start=new Date(d.getFullYear(),0,0);
+  return Math.floor((d-start)/86400000);
+}
+
+function save() {
+  localStorage.setItem('wt_logs', JSON.stringify(logs));
+  localStorage.setItem('wt_start', startWeight);
+  localStorage.setItem('wt_goal', goal);
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+function finishSetup() {
+  const s = parseFloat(document.getElementById('setup-start').value);
+  const g = parseFloat(document.getElementById('setup-goal').value);
+  const errEl = document.getElementById('setup-err');
+  if (isNaN(s) || isNaN(g) || s <= 0 || g <= 0 || g >= s) {
+    errEl.style.display = 'block'; return;
+  }
+  errEl.style.display = 'none';
+  startWeight = s; goal = g;
+  logs = [{ date: todayStr(), weight: s }];
+  save(); showMain();
+}
+
+function showMain() {
+  document.getElementById('setup-screen').classList.add('hidden');
+  document.getElementById('main-app').classList.remove('hidden');
+  document.getElementById('start-inp').value = startWeight;
+  document.getElementById('goal-inp').value = goal;
+  render();
+}
+
+function showSetup() {
+  document.getElementById('main-app').classList.add('hidden');
+  document.getElementById('setup-screen').classList.remove('hidden');
+}
+
+function resetAll() {
+  if (!confirm('确定要清除所有记录重新开始吗？')) return;
+  localStorage.removeItem('wt_logs');
+  localStorage.removeItem('wt_start');
+  localStorage.removeItem('wt_goal');
+  logs = []; startWeight = 0; goal = 0;
+  if (chart) { chart.destroy(); chart = null; }
+  showSetup();
+}
+
+function updateGoals() {
+  const s = parseFloat(document.getElementById('start-inp').value);
+  const g = parseFloat(document.getElementById('goal-inp').value);
+  if (isNaN(s) || isNaN(g) || s <= 0 || g <= 0 || g >= s) {
+    showToast('⚠️ 目标体重需小于起点体重哦~'); return;
+  }
+  startWeight = s; goal = g;
+  showToast('🎯 已更新！起点 '+s.toFixed(1)+'kg → 目标 '+g.toFixed(1)+'kg，冲鸭！');
+  save(); render();
+}
+
+function render() {
+  const sorted = [...logs].sort((a,b) => a.date.localeCompare(b.date));
+  const latest = sorted[sorted.length-1];
+  const today = todayStr();
+
+  document.getElementById('cur-val').textContent = latest.weight.toFixed(1);
+  const gap = Math.max(0, latest.weight - goal);
+  document.getElementById('gap-val').textContent = gap === 0 ? '达标!' : gap.toFixed(1);
+  document.getElementById('gap-lbl').textContent = gap === 0 ? '🎉 达标啦' : '还差 kg';
+
+  const recent = sorted.slice(-7);
+  if (recent.length >= 3) {
+    const avg = (recent.reduce((a,b) => a+b.weight, 0) / recent.length).toFixed(1);
+    document.getElementById('avg-val').textContent = avg;
+  } else {
+    document.getElementById('avg-val').textContent = '--';
+  }
+
+  const totalDrop = startWeight - goal;
+  const done = startWeight - latest.weight;
+  const pct = totalDrop > 0 ? Math.max(0, Math.min(100, Math.round(done/totalDrop*100))) : 100;
+  document.getElementById('prog-fill').style.width = pct+'%';
+  document.getElementById('prog-start').textContent = startWeight.toFixed(1)+'kg';
+  document.getElementById('prog-goal').textContent = goal.toFixed(1)+'kg';
+  document.getElementById('prog-pct').textContent = pct+'% 完成';
+
+  document.getElementById('daily-quote').textContent = QUOTES[dayOfYear(today) % QUOTES.length];
+
+  const grid = document.getElementById('streak-grid');
+  grid.innerHTML = '';
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const ds = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const found = logs.find(l => l.date===ds);
+    const isToday = ds===today;
+    const cls = found?'done':isToday?'today':'miss';
+    const ico = found?'✅':isToday?'📍':'○';
+    const dot = document.createElement('div');
+    dot.className = 'streak-dot '+cls; dot.title = ds; dot.textContent = ico;
+    grid.appendChild(dot);
+  }
+
+  const listEl = document.getElementById('log-list');
+  const rev = [...sorted].reverse();
+  if (rev.length === 0) {
+    listEl.innerHTML = '<div class="empty-hint">还没有记录，来打卡第一天吧 🌸</div>';
+  } else {
+    listEl.innerHTML = rev.map((item,i) => {
+      const prevItem = rev[i+1];
+      let chgHtml = '';
+      if (prevItem) {
+        const diff = (item.weight - prevItem.weight).toFixed(1);
+        if (+diff < 0) chgHtml = '<span class="log-chg chg-down">↓'+Math.abs(diff)+'</span>';
+        else if (+diff > 0) chgHtml = '<span class="log-chg chg-up">↑'+diff+'</span>';
+        else chgHtml = '<span class="log-chg chg-flat">—</span>';
+      }
+      return '<div class="log-item"><span class="log-date">'+item.date+(item.date===today?' 🌸':'')+'</span><span class="log-wt">'+item.weight.toFixed(1)+' kg</span>'+chgHtml+'<button class="del-btn" onclick="delLog(\''+item.date+'\')">✕</button></div>';
+    }).join('');
+  }
+
+  renderChart(sorted);
+}
+
+function renderChart(sorted) {
+  const labels = sorted.map(d => fmtDate(d.date));
+  const data = sorted.map(d => d.weight);
+  const goalLine = sorted.map(() => goal);
+  const minY = Math.min(...data, goal) - 1;
+  const maxY = Math.max(...data, goal, startWeight) + 1;
+  if (chart) chart.destroy();
+  chart = new Chart(document.getElementById('wc'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label:'体重', data, borderColor:'#d4537e', backgroundColor:'rgba(249,198,208,0.18)', pointBackgroundColor:'#F9C6D0', pointBorderColor:'#d4537e', pointRadius:6, tension:0.35, fill:true, borderWidth:2.5 },
+        { label:'目标', data:goalLine, borderColor:'#1D9E75', borderDash:[5,4], pointRadius:0, borderWidth:1.5, fill:false }
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{
+        y:{ min:Math.floor(minY), max:Math.ceil(maxY), ticks:{ callback:v=>v+'kg', font:{size:11} }, grid:{ color:'rgba(200,180,220,0.15)' } },
+        x:{ ticks:{ font:{size:11}, autoSkip:true, maxTicksLimit:10 }, grid:{ display:false } }
+      }
+    }
+  });
+}
+
+function logW() {
+  const val = parseFloat(document.getElementById('w-inp').value);
+  if (isNaN(val)||val<30||val>300) return;
+  const today = todayStr();
+  const ex = logs.findIndex(l => l.date===today);
+  if (ex >= 0) {
+    const old = logs[ex].weight; logs[ex].weight = val;
+    if (val < old) showToast('🎉 下降了 '+(old-val).toFixed(1)+'kg！继续加油！');
+    else if (val === old) showToast('💪 稳住啦！今天保持得很好~');
+    else showToast('💕 没关系，明天继续！身体在调整中~');
+  } else {
+    logs.push({ date:today, weight:val });
+    showToast('🌸 打卡成功！今天也是努力的一天！');
+  }
+  document.getElementById('w-inp').value = '';
+  save(); render();
+}
+
+function delLog(date) {
+  if (logs.length <= 1) return;
+  logs = logs.filter(l => l.date!==date);
+  save(); render();
+}
+
+// ── Init ──
+(function init() {
+  const savedLogs  = localStorage.getItem('wt_logs');
+  const savedStart = localStorage.getItem('wt_start');
+  const savedGoal  = localStorage.getItem('wt_goal');
+  if (savedLogs && savedStart && savedGoal) {
+    logs = JSON.parse(savedLogs);
+    startWeight = parseFloat(savedStart);
+    goal = parseFloat(savedGoal);
+    showMain();
+  } else {
+    showSetup();
+  }
+})();
+</script>
+</body>
+</html>
